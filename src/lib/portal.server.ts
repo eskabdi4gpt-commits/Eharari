@@ -1,5 +1,5 @@
 // Server-only helpers for the resident portal. Never import from browser code.
-import { getCookie, setCookie, deleteCookie, getRequestIP } from "@tanstack/react-start/server";
+import { getCookie, setCookie, deleteCookie, getRequestIP, getRequest } from "@tanstack/react-start/server";
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
 
 export const SESSION_COOKIE = "rp_session";
@@ -7,8 +7,16 @@ const KNOWN = ["session_expired", "not_found", "invalid_input", "invalid_state",
 
 export class PortalError extends Error {}
 
+/**
+ * Address used for rate-limit buckets. `cf-connecting-ip` is written by the edge and cannot be
+ * forged by the caller; the first `X-Forwarded-For` entry can be, so it is only a fallback.
+ */
 export function clientIp(): string {
-  try { return getRequestIP({ xForwardedFor: true }) ?? "unknown"; } catch { return "unknown"; }
+  try {
+    const edge = getRequest().headers.get("cf-connecting-ip");
+    if (edge && /^[0-9a-fA-F:.]{1,45}$/.test(edge)) return edge;
+    return getRequestIP({ xForwardedFor: true }) ?? "unknown";
+  } catch { return "unknown"; }
 }
 
 export function readToken(): string {

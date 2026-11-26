@@ -435,6 +435,7 @@ export type Database = {
         Returns: string
       }
       portal_public_status: { Args: { _s: string }; Returns: string }
+      portal_purge: { Args: never; Returns: undefined }
       portal_resident: {
         Args: { _token: string }
         Returns: Record<string, unknown>

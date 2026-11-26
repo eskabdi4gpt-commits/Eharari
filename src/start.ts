@@ -25,6 +25,40 @@ const csrfMiddleware = createCsrfMiddleware({
   filter: (ctx) => ctx.handlerType === "serverFn",
 });
 
+// Baseline isolation on every response: no MIME sniffing, no referrer leakage to third parties,
+// and no device sensors for embedded frames. Framing policy (X-Frame-Options / CSP frame-ancestors)
+// is deliberately NOT set here: the editor preview embeds this app, and SameSite=Strict on the
+// session cookie already stops a cross-site frame from acting as a signed-in resident.
+const SECURITY_HEADERS: Array<[string, string]> = [
+  ["x-content-type-options", "nosniff"],
+  ["referrer-policy", "strict-origin-when-cross-origin"],
+  ["cross-origin-opener-policy", "same-origin"],
+  ["permissions-policy", "camera=(), microphone=(), geolocation=(), payment=(), usb=(), accelerometer=(), gyroscope=(), magnetometer=()"],
+];
+
+// The SSR pipeline hands middleware either a Response or a wrapper that carries one, so both
+// shapes are handled; headers are set on whichever Response is actually sent.
+function responseToHarden(res: unknown): Response | null {
+  if (res instanceof Response) return res;
+  if (res && typeof res === "object" && "response" in res) {
+    const inner = (res as { response: unknown }).response;
+    if (inner instanceof Response) return inner;
+  }
+  return null;
+}
+
+const securityHeadersMiddleware = createMiddleware().server(async ({ next }) => {
+  const res = await next();
+  const target = responseToHarden(res);
+  if (!target) return res;
+  try {
+    for (const [name, value] of SECURITY_HEADERS) target.headers.set(name, value);
+  } catch {
+    // An immutable header set means the platform already owns this response; leave it as-is.
+  }
+  return res;
+});
+
 // requestMiddleware runs on every request; functionMiddleware only on server functions, where
 // client sendContext is unvalidated input. Append to these arrays, never replace them.
 // Enabling Lovable Cloud adds functionMiddleware: [attachSupabaseAuth], the bearer token that
@@ -33,5 +67,5 @@ const csrfMiddleware = createCsrfMiddleware({
 // project did not intentionally replace it.
 export const startInstance = createStart(() => ({
   functionMiddleware: [attachSupabaseAuth],
-  requestMiddleware: [errorMiddleware, csrfMiddleware],
+  requestMiddleware: [securityHeadersMiddleware, errorMiddleware, csrfMiddleware],
 }));
