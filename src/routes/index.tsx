@@ -1,6 +1,9 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
-import { ShieldCheck, MessageSquare } from "lucide-react";
+import { useNavigate } from "@tanstack/react-router";
+import { otpStart, otpVerify } from "@/lib/portal.functions";
+import { ERROR_TEXT, PortalShell } from "@/components/portal/shell";
+import { MessageSquare } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
 export const Route = createFileRoute("/")({
@@ -27,6 +30,25 @@ function SignIn() {
   const [consent, setConsent] = useState(false);
   const [code, setCode] = useState("");
   const [wait, setWait] = useState(60);
+  const [challengeId, setChallengeId] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  const navigate = useNavigate();
+
+  async function send() {
+    setBusy(true); setError("");
+    const r = await otpStart({ data: { residentNumber, phoneDigits: phone } });
+    setBusy(false);
+    if (r.ok) { setChallengeId(r.data.challengeId); setStep(2); setWait(60); setCode(""); }
+    else setError(ERROR_TEXT["error"]!);
+  }
+  async function verify() {
+    setBusy(true); setError("");
+    const r = await otpVerify({ data: { challengeId, code } });
+    setBusy(false);
+    if (r.ok) navigate({ to: "/home" });
+    else setError(ERROR_TEXT["invalid_code"]!);
+  }
 
   useEffect(() => {
     if (step !== 2 || wait <= 0) return;
@@ -34,25 +56,18 @@ function SignIn() {
     return () => clearTimeout(t);
   }, [step, wait]);
 
-  const canSend = residentNumber.trim().length > 0 && /^[0-9]{9}$/.test(phone) && consent;
+  const canSend = residentNumber.trim().length > 0 && /^9[0-9]{8}$/.test(phone) && consent && !busy;
 
   return (
-    <div className="flex min-h-screen flex-col bg-background">
-      <header className="border-b border-header-border bg-header text-header-foreground">
-        <div className="mx-auto flex max-w-screen-xl items-center gap-2 px-4 py-3">
-          <ShieldCheck className="size-5" aria-hidden />
-          <span className="text-base font-bold">Resident Portal</span>
-        </div>
-      </header>
-
-      <main className="mx-auto w-full max-w-md flex-1 px-4 py-8">
+    <PortalShell>
+      <div className="mx-auto max-w-md">
         <section className="rounded-xl border border-border bg-card p-4 shadow-xs">
           {step === 1 ? (
             <form
               className="flex flex-col gap-4"
               onSubmit={(e) => {
                 e.preventDefault();
-                if (canSend) { setStep(2); setWait(60); }
+                if (canSend) void send();
               }}
             >
               <div>
@@ -79,10 +94,11 @@ function SignIn() {
                   I agree to the <a href="#privacy" className="text-link underline">privacy notice</a>.
                 </span>
               </label>
-              <Button type="submit" size="lg" disabled={!canSend}>Send code</Button>
+              <Button type="submit" size="lg" disabled={!canSend}>{busy ? "Sending…" : "Send code"}</Button>
+              {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
             </form>
           ) : (
-            <form className="flex flex-col gap-4" onSubmit={(e) => e.preventDefault()}>
+            <form className="flex flex-col gap-4" onSubmit={(e) => { e.preventDefault(); if (code.length === 6 && !busy) void verify(); }}>
               <div className="flex items-start gap-3 rounded-lg bg-primary-soft p-3 text-primary-soft-foreground">
                 <MessageSquare className="mt-0.5 size-4 shrink-0" aria-hidden />
                 <p>If these details match our records, a code was sent by SMS.</p>
@@ -93,19 +109,16 @@ function SignIn() {
                   autoComplete="one-time-code" maxLength={6} value={code}
                   onChange={(e) => setCode(e.target.value.replace(/\D/g, ""))} />
               </label>
-              <Button type="submit" size="lg" disabled={code.length !== 6}>Verify</Button>
-              <Button type="button" variant="ghost" disabled={wait > 0} onClick={() => setWait(60)}>
+              <Button type="submit" size="lg" disabled={code.length !== 6 || busy}>Verify</Button>
+              {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
+              <Button type="button" variant="ghost" disabled={wait > 0} onClick={() => void send()}>
                 {wait > 0 ? `Send again in ${wait}s` : "Send again"}
               </Button>
               <p className="text-xs text-muted-foreground">No code after two minutes? Visit your woreda office.</p>
             </form>
           )}
         </section>
-      </main>
-
-      <footer id="privacy" className="px-4 py-6 text-center text-xs text-muted-foreground">
-        Privacy notice · Your details are used only to handle your applications.
-      </footer>
-    </div>
+      </div>
+    </PortalShell>
   );
 }
