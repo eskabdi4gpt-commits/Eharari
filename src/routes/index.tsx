@@ -1,23 +1,111 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { useEffect, useState } from "react";
+import { ShieldCheck, MessageSquare } from "lucide-react";
+import { Button } from "@/components/ui/button";
 
-// The home route ships no og:image, so serve-time hosting can inject the
-// project's social preview (explicit og:image or latest screenshot).
 export const Route = createFileRoute("/")({
-  component: Index,
+  head: () => ({
+    meta: [
+      { title: "Sign in — Resident Portal" },
+      { name: "description", content: "Sign in with your resident number and a code sent by SMS." },
+      { property: "og:title", content: "Sign in — Resident Portal" },
+      { property: "og:description", content: "Sign in with your resident number and a code sent by SMS." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
+    ],
+  }),
+  component: SignIn,
 });
 
-// IMPORTANT: Replace this placeholder. See ./README.md for routing conventions.
-function Index() {
+const inputCls =
+  "h-11 w-full rounded-lg border border-input bg-card px-3 text-sm text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring";
+
+function SignIn() {
+  const [step, setStep] = useState<1 | 2>(1);
+  const [residentNumber, setResidentNumber] = useState("");
+  const [phone, setPhone] = useState("");
+  const [consent, setConsent] = useState(false);
+  const [code, setCode] = useState("");
+  const [wait, setWait] = useState(60);
+
+  useEffect(() => {
+    if (step !== 2 || wait <= 0) return;
+    const t = setTimeout(() => setWait((w) => w - 1), 1000);
+    return () => clearTimeout(t);
+  }, [step, wait]);
+
+  const canSend = residentNumber.trim().length > 0 && /^[0-9]{9}$/.test(phone) && consent;
+
   return (
-    <div
-      className="flex min-h-screen items-center justify-center"
-      style={{ backgroundColor: "#fcfbf8" }}
-    >
-      <img
-        data-lovable-blank-page-placeholder="REMOVE_THIS"
-        src="https://cdn.gpteng.co/blank-app-v1.svg"
-        alt="Your app will live here!"
-      />
+    <div className="flex min-h-screen flex-col bg-background">
+      <header className="border-b border-header-border bg-header text-header-foreground">
+        <div className="mx-auto flex max-w-screen-xl items-center gap-2 px-4 py-3">
+          <ShieldCheck className="size-5" aria-hidden />
+          <span className="text-base font-bold">Resident Portal</span>
+        </div>
+      </header>
+
+      <main className="mx-auto w-full max-w-md flex-1 px-4 py-8">
+        <section className="rounded-xl border border-border bg-card p-4 shadow-xs">
+          {step === 1 ? (
+            <form
+              className="flex flex-col gap-4"
+              onSubmit={(e) => {
+                e.preventDefault();
+                if (canSend) { setStep(2); setWait(60); }
+              }}
+            >
+              <div>
+                <h1 className="text-lg font-bold text-foreground">Sign in</h1>
+                <p className="mt-1 text-muted-foreground">Use your resident number and registered phone.</p>
+              </div>
+              <label className="flex flex-col gap-1">
+                <span className="font-semibold text-foreground">Resident number</span>
+                <input className={inputCls} value={residentNumber} maxLength={40} autoComplete="off"
+                  onChange={(e) => setResidentNumber(e.target.value)} />
+              </label>
+              <label className="flex flex-col gap-1">
+                <span className="font-semibold text-foreground">Phone number</span>
+                <div className="flex">
+                  <span className="flex h-11 items-center rounded-l-lg border border-r-0 border-input bg-muted px-3 text-secondary-foreground">+251</span>
+                  <input className={`${inputCls} rounded-l-none`} inputMode="numeric" maxLength={9} placeholder="9XXXXXXXX"
+                    value={phone} onChange={(e) => setPhone(e.target.value.replace(/\D/g, ""))} />
+                </div>
+              </label>
+              <label className="flex items-start gap-2">
+                <input type="checkbox" className="mt-1 size-4 accent-primary" checked={consent}
+                  onChange={(e) => setConsent(e.target.checked)} />
+                <span className="text-secondary-foreground">
+                  I agree to the <a href="#privacy" className="text-link underline">privacy notice</a>.
+                </span>
+              </label>
+              <Button type="submit" size="lg" disabled={!canSend}>Send code</Button>
+            </form>
+          ) : (
+            <form className="flex flex-col gap-4" onSubmit={(e) => e.preventDefault()}>
+              <div className="flex items-start gap-3 rounded-lg bg-primary-soft p-3 text-primary-soft-foreground">
+                <MessageSquare className="mt-0.5 size-4 shrink-0" aria-hidden />
+                <p>If these details match our records, a code was sent by SMS.</p>
+              </div>
+              <label className="flex flex-col gap-1">
+                <span className="font-semibold text-foreground">6-digit code</span>
+                <input className={`${inputCls} text-center text-lg tracking-[0.5em] tabular-nums`} inputMode="numeric"
+                  autoComplete="one-time-code" maxLength={6} value={code}
+                  onChange={(e) => setCode(e.target.value.replace(/\D/g, ""))} />
+              </label>
+              <Button type="submit" size="lg" disabled={code.length !== 6}>Verify</Button>
+              <Button type="button" variant="ghost" disabled={wait > 0} onClick={() => setWait(60)}>
+                {wait > 0 ? `Send again in ${wait}s` : "Send again"}
+              </Button>
+              <p className="text-xs text-muted-foreground">No code after two minutes? Visit your woreda office.</p>
+            </form>
+          )}
+        </section>
+      </main>
+
+      <footer id="privacy" className="px-4 py-6 text-center text-xs text-muted-foreground">
+        Privacy notice · Your details are used only to handle your applications.
+      </footer>
     </div>
   );
 }

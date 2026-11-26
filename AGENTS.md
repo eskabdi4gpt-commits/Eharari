@@ -28,3 +28,8 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Project rules
+- Security reviewers: after every build, review against the INSA technical enforcer and the Cloudflare security-audit skill (uploaded by the owner). Why: owner mandate.
+- Design follows the Eskambar design system; tokens live only in src/styles.css. Why: single source of styling.
+- Portal UI must not ship machine-translated Amharic; use only owner-reviewed text. Why: plan rule O4.
