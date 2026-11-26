@@ -33,3 +33,7 @@ use the editor.
 - Security reviewers: after every build, review against the INSA technical enforcer and the Cloudflare security-audit skill (uploaded by the owner). Why: owner mandate.
 - Design follows the Eskambar design system; tokens live only in src/styles.css. Why: single source of styling.
 - Portal UI must not ship machine-translated Amharic; use only owner-reviewed text. Why: plan rule O4.
+- Residents are not Cloud Auth users: identity is an OTP-backed opaque session (HttpOnly SameSite=Strict cookie, only its hash stored). Why: plan decision D2.
+- All portal data lives in tables with no browser grants; access only via `public.portal_*` SQL functions executable by service_role, called from server functions in src/lib/portal.functions.ts. Why: identity and ownership are enforced inside the database.
+- SMS keys are server secrets (SMSETHIOPIA_API_KEY primary; AFROMESSAGE_TOKEN/IDENTIFIER_ID/SENDER fallback); codes are generated and checked in the database, never by the provider. Why: plan D3/D4.
+- Portal errors reach the browser only as generic codes; never return provider or database text. Why: INSA C-07.
