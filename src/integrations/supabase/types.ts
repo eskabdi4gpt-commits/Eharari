@@ -141,6 +141,21 @@ export type Database = {
           },
         ]
       }
+      portal_eharari_event: {
+        Row: {
+          event_id: string
+          received_at: string
+        }
+        Insert: {
+          event_id: string
+          received_at?: string
+        }
+        Update: {
+          event_id?: string
+          received_at?: string
+        }
+        Relationships: []
+      }
       portal_otp_challenge: {
         Row: {
           attempts: number
@@ -188,6 +203,41 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "resident"
             referencedColumns: ["resident_id"]
+          },
+        ]
+      }
+      portal_outbox: {
+        Row: {
+          application_id: string
+          attempts: number
+          created_at: string
+          last_result: string | null
+          next_try_at: string
+          sent_at: string | null
+        }
+        Insert: {
+          application_id: string
+          attempts?: number
+          created_at?: string
+          last_result?: string | null
+          next_try_at?: string
+          sent_at?: string | null
+        }
+        Update: {
+          application_id?: string
+          attempts?: number
+          created_at?: string
+          last_result?: string | null
+          next_try_at?: string
+          sent_at?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "portal_outbox_application_id_fkey"
+            columns: ["application_id"]
+            isOneToOne: true
+            referencedRelation: "portal_application"
+            referencedColumns: ["application_id"]
           },
         ]
       }
@@ -411,6 +461,15 @@ export type Database = {
       }
       portal_applications: { Args: { _token: string }; Returns: Json }
       portal_catalog: { Args: { _token: string }; Returns: Json }
+      portal_eharari_status: {
+        Args: {
+          _event_id: string
+          _note: string
+          _number: string
+          _status: string
+        }
+        Returns: string
+      }
       portal_logout: { Args: { _token: string }; Returns: undefined }
       portal_me: { Args: { _token: string }; Returns: Json }
       portal_otp_issue: {
@@ -430,6 +489,7 @@ export type Database = {
         Args: { _challenge_id: string; _code: string; _ip: string }
         Returns: Json
       }
+      portal_outbox_enqueue: { Args: { _id: string }; Returns: undefined }
       portal_phone_hash: {
         Args: { _digits: string; _woreda: string }
         Returns: string

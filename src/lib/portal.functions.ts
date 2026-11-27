@@ -109,7 +109,11 @@ export const portalApplicationSubmit = createServerFn({ method: "POST" })
   .inputValidator(z.object({ id: z.string().uuid() }))
   .handler(async ({ data }) => {
     const s = await import("./portal.server");
-    return guard(() => s.rpc<PortalApplication>("portal_application_submit", { _token: s.readToken(), _id: data.id }));
+    return guard(async () => {
+      const app = await s.rpc<PortalApplication>("portal_application_submit", { _token: s.readToken(), _id: data.id });
+      await s.rpc("portal_outbox_enqueue", { _id: app.id }); // queued for eHarari; sent by the outbox worker
+      return app;
+    });
   });
 
 export const portalApplicationWithdraw = createServerFn({ method: "POST" })

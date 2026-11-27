@@ -37,3 +37,4 @@ use the editor.
 - All portal data lives in tables with no browser grants; access only via `public.portal_*` SQL functions executable by service_role, called from server functions in src/lib/portal.functions.ts. Why: identity and ownership are enforced inside the database.
 - SMS keys are server secrets (SMSETHIOPIA_API_KEY primary; AFROMESSAGE_TOKEN/IDENTIFIER_ID/SENDER fallback); codes are generated and checked in the database, never by the provider. Why: plan D3/D4.
 - Portal errors reach the browser only as generic codes; never return provider or database text. Why: INSA C-07.
+- eHarari integration goes only through src/lib/eharari.server.ts (outbound, HMAC-signed) and /api/public/eharari/events (inbound, signature checked first); demo mode when EHARARI_BASE_URL is unset. Why: the two systems stay separate with no shared database.

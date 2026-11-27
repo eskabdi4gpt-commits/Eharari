@@ -14,6 +14,7 @@ import { Route as HomeRouteImport } from './routes/home'
 import { Route as ApplicationsApplicationIdRouteImport } from './routes/applications.$applicationId'
 import { Route as ApplyIndexRouteImport } from './routes/apply.index'
 import { Route as ApplyApplicationIdRouteImport } from './routes/apply.$applicationId'
+import { Route as ApiPublicEharariEventsRouteImport } from './routes/api/public/eharari/events'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -41,6 +42,11 @@ const ApplyApplicationIdRoute = ApplyApplicationIdRouteImport.update({
   path: '/apply/$applicationId',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicEharariEventsRoute = ApiPublicEharariEventsRouteImport.update({
+  id: '/api/public/eharari/events',
+  path: '/api/public/eharari/events',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -48,6 +54,7 @@ export interface FileRoutesByFullPath {
   '/applications/$applicationId': typeof ApplicationsApplicationIdRoute
   '/apply/$applicationId': typeof ApplyApplicationIdRoute
   '/apply/': typeof ApplyIndexRoute
+  '/api/public/eharari/events': typeof ApiPublicEharariEventsRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -55,6 +62,7 @@ export interface FileRoutesByTo {
   '/applications/$applicationId': typeof ApplicationsApplicationIdRoute
   '/apply/$applicationId': typeof ApplyApplicationIdRoute
   '/apply': typeof ApplyIndexRoute
+  '/api/public/eharari/events': typeof ApiPublicEharariEventsRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -63,6 +71,7 @@ export interface FileRoutesById {
   '/applications/$applicationId': typeof ApplicationsApplicationIdRoute
   '/apply/$applicationId': typeof ApplyApplicationIdRoute
   '/apply/': typeof ApplyIndexRoute
+  '/api/public/eharari/events': typeof ApiPublicEharariEventsRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -72,6 +81,7 @@ export interface FileRouteTypes {
     | '/applications/$applicationId'
     | '/apply/$applicationId'
     | '/apply/'
+    | '/api/public/eharari/events'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -79,6 +89,7 @@ export interface FileRouteTypes {
     | '/applications/$applicationId'
     | '/apply/$applicationId'
     | '/apply'
+    | '/api/public/eharari/events'
   id:
     | '__root__'
     | '/'
@@ -86,6 +97,7 @@ export interface FileRouteTypes {
     | '/applications/$applicationId'
     | '/apply/$applicationId'
     | '/apply/'
+    | '/api/public/eharari/events'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -94,6 +106,7 @@ export interface RootRouteChildren {
   ApplicationsApplicationIdRoute: typeof ApplicationsApplicationIdRoute
   ApplyApplicationIdRoute: typeof ApplyApplicationIdRoute
   ApplyIndexRoute: typeof ApplyIndexRoute
+  ApiPublicEharariEventsRoute: typeof ApiPublicEharariEventsRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -133,6 +146,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApplyApplicationIdRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/eharari/events': {
+      id: '/api/public/eharari/events'
+      path: '/api/public/eharari/events'
+      fullPath: '/api/public/eharari/events'
+      preLoaderRoute: typeof ApiPublicEharariEventsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -142,6 +162,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApplicationsApplicationIdRoute: ApplicationsApplicationIdRoute,
   ApplyApplicationIdRoute: ApplyApplicationIdRoute,
   ApplyIndexRoute: ApplyIndexRoute,
+  ApiPublicEharariEventsRoute: ApiPublicEharariEventsRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
