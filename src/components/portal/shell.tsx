@@ -1,8 +1,9 @@
 import type { ReactNode } from "react";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { useQueryClient } from "@tanstack/react-query";
-import { ShieldCheck, LogOut, FileText, CircleCheck, CircleX, Clock, MessageCircleQuestion, PencilLine, Undo2, Building2 } from "lucide-react";
+import { LogOut, FileText, CircleCheck, CircleX, Clock, MessageCircleQuestion, PencilLine, Undo2, Building2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import logo from "@/assets/woreda_logo.png.asset.json";
 import { portalLogout } from "@/lib/portal.functions";
 
 export function PortalShell({ children, signedIn = false }: { children: ReactNode; signedIn?: boolean }) {
@@ -13,7 +14,7 @@ export function PortalShell({ children, signedIn = false }: { children: ReactNod
       <header className="sticky top-0 z-30 border-b border-header-border bg-header text-header-foreground">
         <div className="mx-auto flex max-w-screen-md items-center gap-2 px-4 py-3">
           <Link to={signedIn ? "/home" : "/"} className="flex items-center gap-2 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
-            <ShieldCheck className="size-5" aria-hidden />
+            <img src={logo.url} alt="" className="size-8 rounded-full bg-card object-contain" />
             <span className="text-base font-bold">Resident Portal</span>
           </Link>
           {signedIn && (

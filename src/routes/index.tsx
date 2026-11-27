@@ -5,6 +5,7 @@ import { otpStart, otpVerify } from "@/lib/portal.functions";
 import { ERROR_TEXT, PortalShell } from "@/components/portal/shell";
 import { MessageSquare } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import logo from "@/assets/woreda_logo.png.asset.json";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -61,6 +62,7 @@ function SignIn() {
   return (
     <PortalShell>
       <div className="mx-auto max-w-md">
+        <img src={logo.url} alt="Woreda emblem" className="mx-auto mb-4 size-24 object-contain" />
         <section className="rounded-xl border border-border bg-card p-4 shadow-xs">
           {step === 1 ? (
             <form
