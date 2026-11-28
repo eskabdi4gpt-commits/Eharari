@@ -31,7 +31,7 @@ async function guard<T>(fn: () => Promise<T>): Promise<Result<T>> {
 const minDelay = (start: number, ms: number) => new Promise((r) => setTimeout(r, Math.max(0, ms - (Date.now() - start))));
 
 export const otpStart = createServerFn({ method: "POST" })
-  .inputValidator(z.object({ residentNumber: z.string().trim().min(1).max(40), phoneDigits: z.string().regex(/^9\d{8}$/) }))
+  .inputValidator(z.object({ residentNumber: z.string().regex(/^\d{12}$/), phoneDigits: z.string().regex(/^9\d{8}$/) }))
   .handler(async ({ data }) => {
     const start = Date.now();
     const s = await import("./portal.server");

@@ -57,7 +57,7 @@ function SignIn() {
     return () => clearTimeout(t);
   }, [step, wait]);
 
-  const canSend = residentNumber.trim().length > 0 && /^9[0-9]{8}$/.test(phone) && consent && !busy;
+  const canSend = /^[0-9]{12}$/.test(residentNumber) && /^9[0-9]{8}$/.test(phone) && consent && !busy;
 
   return (
     <PortalShell>
@@ -78,8 +78,9 @@ function SignIn() {
               </div>
               <label className="flex flex-col gap-1">
                 <span className="font-semibold text-foreground">Resident number</span>
-                <input className={inputCls} value={residentNumber} maxLength={40} autoComplete="off"
-                  onChange={(e) => setResidentNumber(e.target.value)} />
+                <input className={inputCls} value={residentNumber} maxLength={12} autoComplete="off" inputMode="numeric"
+                  placeholder="e.g. 041126000001" onChange={(e) => setResidentNumber(e.target.value.replace(/\D/g, ""))} />
+                <span className="text-xs text-muted-foreground">12 digits, as printed on your resident ID.</span>
               </label>
               <label className="flex flex-col gap-1">
                 <span className="font-semibold text-foreground">Phone number</span>
