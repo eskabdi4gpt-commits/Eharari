@@ -85,8 +85,12 @@ async function sendAfroMessage(msisdn: string, text: string): Promise<SendResult
 /** Primary SMSEthiopia, fallback AfroMessage only when the primary fails. Never logs the code or number. */
 export async function sendSms(msisdn: string, code: string): Promise<SendResult> {
   const text = `${code} is your Resident Portal code. It expires in 5 minutes. Do not share it.`;
-  const first = await sendSmsEthiopia(msisdn, text);
-  if (first.result === "sent") return first;
+  // Super-admin switches; if the settings cannot be read, both providers stay available.
+  const on = await rpc<Record<string, boolean>>("portal_sms_settings", {}).catch(() => ({} as Record<string, boolean>));
+  const primaryOn = on["sms_smsethiopia_enabled"] !== false;
+  const fallbackOn = on["sms_afromessage_enabled"] !== false;
+  const first: SendResult = primaryOn ? await sendSmsEthiopia(msisdn, text) : { provider: "smsethiopia", result: "disabled" };
+  if (first.result === "sent" || !fallbackOn) return first;
   const second = await sendAfroMessage(msisdn, text);
   return second.result === "not_configured" ? first : second;
 }

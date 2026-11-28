@@ -14,6 +14,33 @@ export type Database = {
   }
   public: {
     Tables: {
+      admin_audit: {
+        Row: {
+          action: string
+          actor: string
+          created_at: string
+          id: number
+          new_value: boolean | null
+          target: string
+        }
+        Insert: {
+          action: string
+          actor: string
+          created_at?: string
+          id?: never
+          new_value?: boolean | null
+          target: string
+        }
+        Update: {
+          action?: string
+          actor?: string
+          created_at?: string
+          id?: never
+          new_value?: boolean | null
+          target?: string
+        }
+        Relationships: []
+      }
       audit_log: {
         Row: {
           action: string
@@ -286,6 +313,27 @@ export type Database = {
           },
         ]
       }
+      portal_setting: {
+        Row: {
+          key: string
+          updated_at: string
+          updated_by: string | null
+          value: boolean
+        }
+        Insert: {
+          key: string
+          updated_at?: string
+          updated_by?: string | null
+          value: boolean
+        }
+        Update: {
+          key?: string
+          updated_at?: string
+          updated_by?: string | null
+          value?: boolean
+        }
+        Relationships: []
+      }
       rate_limit_event: {
         Row: {
           bucket: string
@@ -401,6 +449,24 @@ export type Database = {
           },
         ]
       }
+      user_roles: {
+        Row: {
+          id: string
+          role: Database["public"]["Enums"]["app_role"]
+          user_id: string
+        }
+        Insert: {
+          id?: string
+          role: Database["public"]["Enums"]["app_role"]
+          user_id: string
+        }
+        Update: {
+          id?: string
+          role?: Database["public"]["Enums"]["app_role"]
+          user_id?: string
+        }
+        Relationships: []
+      }
       woreda: {
         Row: {
           code: string
@@ -433,6 +499,23 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      admin_overview: { Args: { _actor: string }; Returns: Json }
+      admin_toggle: {
+        Args: {
+          _actor: string
+          _kind: string
+          _target: string
+          _value: boolean
+        }
+        Returns: undefined
+      }
+      has_role: {
+        Args: {
+          _role: Database["public"]["Enums"]["app_role"]
+          _user_id: string
+        }
+        Returns: boolean
+      }
       portal_application_get: {
         Args: { _id: string; _token: string }
         Returns: Json
@@ -505,13 +588,14 @@ export type Database = {
         Returns: number
       }
       portal_sha256: { Args: { _t: string }; Returns: string }
+      portal_sms_settings: { Args: never; Returns: Json }
       portal_validate_payload: {
         Args: { _category: string; _kind: string; _p: Json }
         Returns: Json
       }
     }
     Enums: {
-      [_ in never]: never
+      app_role: "super_admin"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -638,6 +722,8 @@ export type CompositeTypes<
 
 export const Constants = {
   public: {
-    Enums: {},
+    Enums: {
+      app_role: ["super_admin"],
+    },
   },
 } as const
