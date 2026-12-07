@@ -23,6 +23,7 @@ export type Database = {
           new_value: boolean | null
           target: string
         }
+        ComputedFields: never
         Insert: {
           action: string
           actor: string
@@ -51,6 +52,7 @@ export type Database = {
           id: number
           woreda_id: string | null
         }
+        ComputedFields: never
         Insert: {
           action: string
           actor_resident_id?: string | null
@@ -77,6 +79,7 @@ export type Database = {
           woreda_id: string
           yy: number
         }
+        ComputedFields: never
         Insert: {
           last_value?: number
           woreda_id: string
@@ -97,7 +100,7 @@ export type Database = {
           created_at: string
           id_card_request: string | null
           kind: string
-          payload: Json
+          payload: NonNullable<Json>
           resident_id: string
           reviewed_at: string | null
           reviewed_by: string | null
@@ -107,7 +110,9 @@ export type Database = {
           submitted_at: string | null
           updated_at: string
           woreda_id: string
+          portal_application_json: Json | null
         }
+        ComputedFields: "portal_application_json"
         Insert: {
           application_id?: string
           application_number?: string | null
@@ -115,7 +120,7 @@ export type Database = {
           created_at?: string
           id_card_request?: string | null
           kind: string
-          payload?: Json
+          payload?: NonNullable<Json>
           resident_id: string
           reviewed_at?: string | null
           reviewed_by?: string | null
@@ -133,7 +138,7 @@ export type Database = {
           created_at?: string
           id_card_request?: string | null
           kind?: string
-          payload?: Json
+          payload?: NonNullable<Json>
           resident_id?: string
           reviewed_at?: string | null
           reviewed_by?: string | null
@@ -173,6 +178,7 @@ export type Database = {
           event_id: string
           received_at: string
         }
+        ComputedFields: never
         Insert: {
           event_id: string
           received_at?: string
@@ -197,6 +203,7 @@ export type Database = {
           send_result: string | null
           woreda_id: string | null
         }
+        ComputedFields: never
         Insert: {
           attempts?: number
           challenge_id?: string
@@ -242,6 +249,7 @@ export type Database = {
           next_try_at: string
           sent_at: string | null
         }
+        ComputedFields: never
         Insert: {
           application_id: string
           attempts?: number
@@ -278,6 +286,7 @@ export type Database = {
           token_hash: string
           woreda_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           last_seen_at?: string
@@ -320,6 +329,7 @@ export type Database = {
           updated_by: string | null
           value: boolean
         }
+        ComputedFields: never
         Insert: {
           key: string
           updated_at?: string
@@ -340,6 +350,7 @@ export type Database = {
           hit_at: string
           id: number
         }
+        ComputedFields: never
         Insert: {
           bucket: string
           hit_at?: string
@@ -368,6 +379,7 @@ export type Database = {
           resident_number: string
           woreda_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           date_of_birth: string
@@ -419,6 +431,7 @@ export type Database = {
           service_type_id: string
           woreda_id: string
         }
+        ComputedFields: never
         Insert: {
           category: string
           fee_etb?: number
@@ -455,6 +468,7 @@ export type Database = {
           role: Database["public"]["Enums"]["app_role"]
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           id?: string
           role: Database["public"]["Enums"]["app_role"]
@@ -476,6 +490,7 @@ export type Database = {
           portal_enabled: boolean
           woreda_id: string
         }
+        ComputedFields: never
         Insert: {
           code: string
           created_at?: string
@@ -521,7 +536,12 @@ export type Database = {
         Returns: Json
       }
       portal_application_json: {
-        Args: { _a: Database["public"]["Tables"]["portal_application"]["Row"] }
+        Args: {
+          _a: Omit<
+            Database["public"]["Tables"]["portal_application"]["Row"],
+            Database["public"]["Tables"]["portal_application"]["ComputedFields"]
+          >
+        }
         Returns: Json
       }
       portal_application_save: {
@@ -578,7 +598,7 @@ export type Database = {
         Returns: string
       }
       portal_public_status: { Args: { _s: string }; Returns: string }
-      portal_purge: { Args: never; Returns: undefined }
+      portal_purge: { Args: Record<PropertyKey, never>; Returns: undefined }
       portal_resident: {
         Args: { _token: string }
         Returns: Record<string, unknown>
@@ -588,7 +608,7 @@ export type Database = {
         Returns: number
       }
       portal_sha256: { Args: { _t: string }; Returns: string }
-      portal_sms_settings: { Args: never; Returns: Json }
+      portal_sms_settings: { Args: Record<PropertyKey, never>; Returns: Json }
       portal_validate_payload: {
         Args: { _category: string; _kind: string; _p: Json }
         Returns: Json

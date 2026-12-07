@@ -7,6 +7,6 @@
 - [ ] Amharic text — waiting on owner-reviewed wording
 - [ ] Document uploads — residents attach ID or supporting papers; staff can open them
 - [ ] Staff inbox: review, request info, reject, accept
-- [ ] Super-admin integrations settings page — turn SMS providers on/off, manage service/woreda settings
+- [x] Super-admin settings page at /admin — eskabdi@gmail.com becomes super-admin once its email is confirmed
 - [x] eHarari link groundwork: send queue for submitted applications, signed status receiver, demo/live switch
 - [ ] eHarari live link — waiting on eHarari API address, sign-in method and keys; then outbox sender job, register lookup at sign-in, catalogue sync
