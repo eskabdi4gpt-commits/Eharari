@@ -50,25 +50,21 @@ function AdminPage() {
 }
 
 function StaffSignIn() {
-  const [mode, setMode] = useState<"in" | "up">("in");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [msg, setMsg] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   async function submit() {
     setBusy(true); setMsg(null);
-    const { error } = mode === "in"
-      ? await supabase.auth.signInWithPassword({ email, password })
-      : await supabase.auth.signUp({ email, password, options: { emailRedirectTo: `${window.location.origin}/admin` } });
+    const { error } = await supabase.auth.signInWithPassword({ email, password });
     setBusy(false);
-    if (error) setMsg(mode === "in" ? "Email or password is not correct." : "Could not create the account. Use a password of at least 8 characters.");
-    else if (mode === "up") setMsg("Check your email to confirm the account, then sign in. Access is given by a super-admin.");
+    if (error) setMsg("Email or password is not correct.");
   }
   return (
     <Card className="mx-auto max-w-md">
       <form className="flex flex-col gap-4" onSubmit={(e) => { e.preventDefault(); if (!busy) void submit(); }}>
         <div>
-          <h1 className="text-lg font-bold text-foreground">{mode === "in" ? "Staff sign in" : "Create staff account"}</h1>
+          <h1 className="text-lg font-bold text-foreground">Staff sign in</h1>
           <p className="mt-1 text-muted-foreground">For portal super-admins only.</p>
         </div>
         <label className="flex flex-col gap-1">
@@ -77,14 +73,11 @@ function StaffSignIn() {
         </label>
         <label className="flex flex-col gap-1">
           <span className="font-semibold text-foreground">Password</span>
-          <input className={inputCls} type="password" minLength={8} required autoComplete={mode === "in" ? "current-password" : "new-password"}
+          <input className={inputCls} type="password" minLength={8} required autoComplete="current-password"
             value={password} onChange={(e) => setPassword(e.target.value)} />
         </label>
-        <Button type="submit" size="lg" disabled={busy}>{busy ? "Please wait…" : mode === "in" ? "Sign in" : "Create account"}</Button>
+        <Button type="submit" size="lg" disabled={busy}>{busy ? "Please wait…" : "Sign in"}</Button>
         {msg && <p role="alert" className="text-sm text-secondary-foreground">{msg}</p>}
-        <button type="button" className="text-sm text-link underline" onClick={() => { setMode(mode === "in" ? "up" : "in"); setMsg(null); }}>
-          {mode === "in" ? "No account yet? Create one" : "Already have an account? Sign in"}
-        </button>
       </form>
     </Card>
   );
